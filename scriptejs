@@ -1,0 +1,573 @@
+
+// ===================================
+// SKILLBRIDGE - INTERNSHIP DATA
+// ===================================
+
+const internships = [
+    {
+        id: 1,
+        title: "Frontend Developer",
+        company: "TechNova Solutions",
+        category: "Development",
+        icon: "💻",
+        stipend: "₹12,000/month",
+        duration: "3 Months",
+        mode: "Remote",
+        skills: ["HTML", "CSS", "JavaScript"],
+        match: 95,
+        description: "Develop responsive websites, create interactive interfaces and work with experienced developers on real-world projects."
+    },
+    {
+        id: 2,
+        title: "UI/UX Designer",
+        company: "PixelCraft Studio",
+        category: "Design",
+        icon: "🎨",
+        stipend: "₹8,000/month",
+        duration: "2 Months",
+        mode: "Hybrid",
+        skills: ["Figma", "UI Design", "Creativity"],
+        match: 88,
+        description: "Design modern interfaces, build wireframes and prototypes and improve user experience."
+    },
+    {
+        id: 3,
+        title: "Digital Marketing Intern",
+        company: "GrowthX Media",
+        category: "Marketing",
+        icon: "📱",
+        stipend: "₹7,000/month",
+        duration: "3 Months",
+        mode: "Remote",
+        skills: ["SEO", "Content", "Social Media"],
+        match: 82,
+        description: "Learn digital marketing, social media management and content creation through practical campaigns."
+    },
+    {
+        id: 4,
+        title: "Data Analyst",
+        company: "DataVision",
+        category: "Data Science",
+        icon: "📊",
+        stipend: "₹15,000/month",
+        duration: "4 Months",
+        mode: "On-site",
+        skills: ["Python", "SQL", "Excel"],
+        match: 91,
+        description: "Analyze real datasets, generate reports and discover useful insights using data analytics."
+    },
+    {
+        id: 5,
+        title: "JavaScript Developer",
+        company: "CodeSphere",
+        category: "Development",
+        icon: "⚡",
+        stipend: "₹10,000/month",
+        duration: "3 Months",
+        mode: "Remote",
+        skills: ["JavaScript", "HTML", "CSS"],
+        match: 97,
+        description: "Create interactive web applications and improve your JavaScript programming skills."
+    },
+    {
+        id: 6,
+        title: "Graphic Designer",
+        company: "Creative Pixel",
+        category: "Design",
+        icon: "🖌️",
+        stipend: "₹6,000/month",
+        duration: "2 Months",
+        mode: "Hybrid",
+        skills: ["Photoshop", "Canva", "Design"],
+        match: 85,
+        description: "Create digital graphics, social media posts and creative visual designs."
+    },
+    {
+        id: 7,
+        title: "Python Developer",
+        company: "NextGen Technologies",
+        category: "Development",
+        icon: "🐍",
+        stipend: "₹11,000/month",
+        duration: "3 Months",
+        mode: "Remote",
+        skills: ["Python", "Django", "SQL"],
+        match: 89,
+        description: "Develop Python applications and explore backend programming and database integration."
+    },
+    {
+        id: 8,
+        title: "SEO Specialist",
+        company: "DigitalWave",
+        category: "Marketing",
+        icon: "📈",
+        stipend: "₹5,000/month",
+        duration: "2 Months",
+        mode: "On-site",
+        skills: ["SEO", "Research", "Analytics"],
+        match: 78,
+        description: "Learn search engine optimization, keyword research and website performance analysis."
+    },
+    {
+        id: 9,
+        title: "Data Science Intern",
+        company: "Insight Analytics",
+        category: "Data Science",
+        icon: "🧠",
+        stipend: "₹14,000/month",
+        duration: "4 Months",
+        mode: "Remote",
+        skills: ["Python", "Machine Learning", "SQL"],
+        match: 93,
+        description: "Explore data science, machine learning and predictive analytics with practical projects."
+    }
+];
+
+// ===================================
+// LOCAL STORAGE
+// ===================================
+
+let applications = JSON.parse(
+    localStorage.getItem("sbApplications") || "[]"
+);
+
+let savedJobs = JSON.parse(
+    localStorage.getItem("sbSavedJobs") || "[]"
+);
+
+let selectedJob = null;
+
+// ===================================
+// HTML ELEMENTS
+// ===================================
+
+const internshipGrid =
+    document.getElementById("internshipGrid");
+
+const savedGrid =
+    document.getElementById("savedGrid");
+
+const searchInput =
+    document.getElementById("searchInput");
+
+const categoryFilter =
+    document.getElementById("categoryFilter");
+
+const modeFilter =
+    document.getElementById("modeFilter");
+
+// ===================================
+// DISPLAY INTERNSHIPS
+// ===================================
+
+function displayInternships(data, container) {
+
+    if (data.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <h2>🔍 No Opportunities Found</h2>
+                <p>Try another search or category.</p>
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = data.map(job => {
+
+        const isSaved = savedJobs.includes(job.id);
+
+        return `
+        <div class="job-card">
+
+            <div class="job-top">
+
+                <div class="company-logo">
+                    ${job.icon}
+                </div>
+
+                <button
+                    class="save-btn ${isSaved ? "active" : ""}"
+                    onclick="toggleSave(${job.id})"
+                    title="Save Internship">
+                    ${isSaved ? "♥" : "♡"}
+                </button>
+
+            </div>
+
+            <h3>${job.title}</h3>
+
+            <p class="company-name">
+                ${job.company}
+            </p>
+
+            <span class="job-tag">
+                ${job.category}
+            </span>
+
+            <div class="job-info">
+                <span>💰 ${job.stipend}</span>
+                <span>⏳ ${job.duration}</span>
+            </div>
+
+            <div class="job-info">
+                <span>📍 ${job.mode}</span>
+                <span>✦ Internship</span>
+            </div>
+
+            <div class="match-box">
+
+                <div class="match-header">
+                    <span>Skill Match</span>
+                    <strong>${job.match}%</strong>
+                </div>
+
+                <div class="match-bar">
+                    <div style="width:${job.match}%"></div>
+                </div>
+
+            </div>
+
+            <div class="skills">
+                ${job.skills.map(skill =>
+                    `<span>${skill}</span>`
+                ).join("")}
+            </div>
+
+            <div class="job-actions">
+
+                <button class="details-btn"
+                    onclick="viewDetails(${job.id})">
+                    View Details
+                </button>
+
+                <button class="apply-btn"
+                    onclick="openApply(${job.id})">
+                    Apply Now ↗
+                </button>
+
+            </div>
+
+        </div>
+        `;
+    }).join("");
+}
+
+// ===================================
+// SEARCH AND FILTER
+// ===================================
+
+function filterInternships() {
+
+    const search = searchInput.value.toLowerCase();
+    const category = categoryFilter.value;
+    const mode = modeFilter.value;
+
+    const filtered = internships.filter(job => {
+
+        const searchableText = [
+            job.title,
+            job.company,
+            job.category,
+            ...job.skills
+        ].join(" ").toLowerCase();
+
+        const matchesSearch =
+            searchableText.includes(search);
+
+        const matchesCategory =
+            category === "All" ||
+            job.category === category;
+
+        const matchesMode =
+            mode === "All" ||
+            job.mode === mode;
+
+        return matchesSearch &&
+               matchesCategory &&
+               matchesMode;
+    });
+
+    displayInternships(filtered, internshipGrid);
+
+    document.getElementById("resultCount").textContent =
+        `${filtered.length} Opportunities`;
+}
+
+searchInput.addEventListener("input", filterInternships);
+
+categoryFilter.addEventListener("change", filterInternships);
+
+modeFilter.addEventListener("change", filterInternships);
+
+// ===================================
+// SAVE AND UNSAVE JOBS
+// ===================================
+
+function toggleSave(id) {
+
+    if (savedJobs.includes(id)) {
+
+        savedJobs = savedJobs.filter(jobId => jobId !== id);
+
+    } else {
+
+        savedJobs.push(id);
+
+    }
+
+    localStorage.setItem(
+        "sbSavedJobs",
+        JSON.stringify(savedJobs)
+    );
+
+    filterInternships();
+    displaySavedJobs();
+}
+
+// ===================================
+// DISPLAY SAVED JOBS
+// ===================================
+
+function displaySavedJobs() {
+
+    const saved = internships.filter(job =>
+        savedJobs.includes(job.id)
+    );
+
+    displayInternships(saved, savedGrid);
+}
+
+// ===================================
+// VIEW INTERNSHIP DETAILS
+// ===================================
+
+function viewDetails(id) {
+
+    const job = internships.find(item => item.id === id);
+
+    const detailsContent =
+        document.getElementById("detailsContent");
+
+    detailsContent.innerHTML = `
+
+        <span class="eyebrow">
+            ✦ INTERNSHIP DETAILS
+        </span>
+
+        <div class="company-logo" style="margin-top:20px">
+            ${job.icon}
+        </div>
+
+        <h2>${job.title}</h2>
+
+        <p>${job.company}</p>
+
+        <div class="job-info">
+            <span>💰 ${job.stipend}</span>
+            <span>⏳ ${job.duration}</span>
+        </div>
+
+        <div class="job-info">
+            <span>📍 ${job.mode}</span>
+            <span>🎯 ${job.match}% Skill Match</span>
+        </div>
+
+        <h3 style="margin:20px 0 12px">
+            About This Internship
+        </h3>
+
+        <div class="detail-description">
+            ${job.description}
+        </div>
+
+        <h3 style="margin:20px 0 12px">
+            Required Skills
+        </h3>
+
+        <div class="skills detail-skills">
+            ${job.skills.map(skill =>
+                `<span>${skill}</span>`
+            ).join("")}
+        </div>
+
+        <button class="primary-btn full-btn"
+            onclick="closeModal('detailsModal'); openApply(${job.id})">
+            Apply For This Internship ↗
+        </button>
+    `;
+
+    document.getElementById("detailsModal").style.display = "flex";
+}
+
+// ===================================
+// APPLY MODAL
+// ===================================
+
+function openApply(id) {
+
+    selectedJob = internships.find(job => job.id === id);
+
+    const alreadyApplied = applications.some(
+        app => app.jobId === id
+    );
+
+    if (alreadyApplied) {
+        alert("You have already applied for this internship!");
+        return;
+    }
+
+    document.getElementById("applyPosition").textContent =
+        selectedJob.title + " at " + selectedJob.company;
+
+    document.getElementById("applyModal").style.display = "flex";
+}
+
+// ===================================
+// CLOSE MODALS
+// ===================================
+
+function closeModal(id) {
+
+    document.getElementById(id).style.display = "none";
+}
+
+// Close when clicking outside
+document.querySelectorAll(".modal").forEach(modal => {
+
+    modal.addEventListener("click", function(e) {
+
+        if (e.target === modal) {
+            modal.style.display = "none";
+        }
+
+    });
+
+});
+
+// ===================================
+// SUBMIT APPLICATION
+// ===================================
+
+document.getElementById("applyForm").addEventListener(
+    "submit",
+    function(e) {
+
+        e.preventDefault();
+
+        if (!selectedJob) return;
+
+        const application = {
+
+            applicationId: Date.now(),
+
+            jobId: selectedJob.id,
+
+            internship: selectedJob.title,
+
+            company: selectedJob.company,
+
+            name: document.getElementById("studentName").value,
+
+            email: document.getElementById("studentEmail").value,
+
+            college: document.getElementById("studentCollege").value,
+
+            skills: document.getElementById("studentSkills").value,
+
+            date: new Date().toLocaleDateString("en-IN"),
+
+            status: "Pending"
+
+        };
+
+        applications.push(application);
+
+        localStorage.setItem(
+            "sbApplications",
+            JSON.stringify(applications)
+        );
+
+        alert("🎉 Application Submitted Successfully!");
+
+        this.reset();
+
+        closeModal("applyModal");
+
+        displayApplications();
+
+    }
+);
+
+// ===================================
+// APPLICATION TRACKING
+// ===================================
+
+function displayApplications() {
+
+    const applicationList =
+        document.getElementById("applicationList");
+
+    const total = applications.length;
+
+    const pending = applications.filter(
+        app => app.status === "Pending"
+    ).length;
+
+    const shortlisted = applications.filter(
+        app => app.status === "Shortlisted"
+    ).length;
+
+    const selected = applications.filter(
+        app => app.status === "Selected"
+    ).length;
+
+    document.getElementById("totalApps").textContent = total;
+
+    document.getElementById("pendingApps").textContent = pending;
+
+    document.getElementById("shortlistedApps").textContent = shortlisted;
+
+    document.getElementById("selectedApps").textContent = selected;
+
+    if (applications.length === 0) {
+
+        applicationList.innerHTML = `
+            <tr>
+                <td colspan="4">
+                    No applications yet. Explore internships to get started!
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    applicationList.innerHTML = applications.map(app => `
+
+        <tr>
+            <td>${app.internship}</td>
+
+            <td>${app.company}</td>
+
+            <td>${app.date}</td>
+
+            <td>
+                <span class="status">
+                    ${app.status}
+                </span>
+            </td>
+        </tr>
+
+    `).join("");
+
+}
+
+// ===================================
+// INITIALIZE WEBSITE
+// ===================================
+
+displayInternships(internships, internshipGrid);
+
+displaySavedJobs();
+
+displayApplications();
